@@ -18,7 +18,7 @@ ip route | grep default
 ```
 
 Запомните три значения, например:
-- Имя интерфейса (HOST_IFACE): enp0s3 (или enp0s8, eth0)
+- Имя интерфейса (HOST_IFACE): enp0s3 (или enp0s9, eth0)
 - Подсеть (LAN_SUBNET): 192.168.50.0/24
 - Шлюз (LAN_GATEWAY): 192.168.50.1
 - Свободный IP для МФУ (MFP_IP): например, 192.168.50.200
@@ -43,7 +43,7 @@ nano .env
 Содержимое .env:
 
 ```text
-HOST_IFACE=enp0s8
+HOST_IFACE=enp0s9
 LAN_SUBNET=192.168.50.0/24
 LAN_GATEWAY=192.168.50.1
 MFP_IP=192.168.50.200
@@ -56,13 +56,13 @@ sudo ip link set enp0s9 promisc on
 
 sudo tee /etc/systemd/system/promisc-enp0s9.service > /dev/null << 'EOF'
 [Unit]
-Description=Enable promiscuous mode on enp0s8
+Description=Enable promiscuous mode on enp0s9
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/sbin/ip link set enp0s8 promisc on
+ExecStart=/sbin/ip link set enp0s9 promisc on
 RemainAfterExit=yes
 
 [Install]
