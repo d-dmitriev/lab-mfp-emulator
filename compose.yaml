@@ -1,0 +1,24 @@
+services:
+  mfp-emulator:
+    build: .
+    container_name: lab-mfp
+    privileged: true
+    sysctls:
+      - net.ipv4.ip_unprivileged_port_start=631
+    networks:
+      lan_net:
+        ipv4_address: ${MFP_IP}
+    volumes:
+      - ./printed_pdfs:/var/spool/cups-pdf/ANONYMOUS
+      - ./scan_docs:/scan_docs
+    restart: unless-stopped
+
+networks:
+  lan_net:
+    driver: macvlan
+    driver_opts:
+      parent: ${HOST_IFACE}
+    ipam:
+      config:
+        - subnet: ${LAN_SUBNET}
+          gateway: ${LAN_GATEWAY}
