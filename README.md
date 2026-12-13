@@ -164,11 +164,13 @@ python3 convert_to_pnm.py input.jpg
 ### Способ 2. Через ImageMagick
 
 ```bash
-sudo apt install -y imagemagick
+sudo apt install -y imagemagick poppler-utils
 
 # Из JPG или PNG:
-convert input.jpg scan_docs/document.pnm.tmp && mv scan_docs/document.pnm.tmp scan_docs/document.pnm
+convert input.jpg -depth 8 ppm:scan_docs/document.pnm.tmp \
+  && mv scan_docs/document.pnm.tmp scan_docs/document.pnm
 
 # Из первой страницы PDF (150 DPI):
-convert -density 150 input.pdf[0] -alpha remove scan_docs/document.pnm.tmp && mv scan_docs/document.pnm.tmp scan_docs/document.pnm
+pdftoppm -r 150 -f 1 -l 1 -singlefile -ppm input.pdf scan_docs/document.tmp \
+  && mv scan_docs/document.tmp.ppm scan_docs/document.pnm
 ```
