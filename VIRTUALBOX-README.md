@@ -49,6 +49,27 @@ LAN_GATEWAY=192.168.1.1
 MFP_IP=192.168.1.250
 ```
 
+Настройка неразборчевого режима для внутренней сети:
+
+```bash
+sudo tee /etc/systemd/system/promisc-enp0s8.service > /dev/null << 'EOF'
+[Unit]
+Description=Enable promiscuous mode on enp0s8
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/sbin/ip link set enp0s8 promisc on
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+sudo systemctl enable --now promisc-enp0s8.service
+```
+
 ## Шаг 3. Сборка и запуск контейнера
 
 1. Запустите сборку образа и старт контейнера в фоновом режиме:
