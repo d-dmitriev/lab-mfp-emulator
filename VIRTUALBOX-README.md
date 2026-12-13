@@ -19,9 +19,9 @@ ip route | grep default
 
 Запомните три значения, например:
 - Имя интерфейса (HOST_IFACE): enp0s3 (или enp0s8, eth0)
-- Подсеть (LAN_SUBNET): 192.168.1.0/24
-- Шлюз (LAN_GATEWAY): 192.168.1.1
-- Свободный IP для МФУ (MFP_IP): например, 192.168.1.250
+- Подсеть (LAN_SUBNET): 192.168.50.0/24
+- Шлюз (LAN_GATEWAY): 192.168.50.1
+- Свободный IP для МФУ (MFP_IP): например, 192.168.50.200
 
 ## Шаг 2. Клонирование и настройка сети
 
@@ -44,15 +44,17 @@ nano .env
 
 ```text
 HOST_IFACE=enp0s8
-LAN_SUBNET=192.168.1.0/24
-LAN_GATEWAY=192.168.1.1
-MFP_IP=192.168.1.250
+LAN_SUBNET=192.168.50.0/24
+LAN_GATEWAY=192.168.50.1
+MFP_IP=192.168.50.200
 ```
 
-Настройка неразборчевого режима для внутренней сети:
+Настройка неразборчивого режима для внутренней сети:
 
 ```bash
-sudo tee /etc/systemd/system/promisc-enp0s8.service > /dev/null << 'EOF'
+sudo ip link set enp0s9 promisc on
+
+sudo tee /etc/systemd/system/promisc-enp0s9.service > /dev/null << 'EOF'
 [Unit]
 Description=Enable promiscuous mode on enp0s8
 After=network-online.target
@@ -67,7 +69,7 @@ RemainAfterExit=yes
 WantedBy=multi-user.target
 EOF
 
-sudo systemctl enable --now promisc-enp0s8.service
+sudo systemctl enable --now promisc-enp0s9.service
 ```
 
 ## Шаг 3. Сборка и запуск контейнера
@@ -100,9 +102,9 @@ docker exec lab-mfp lpstat -p
 
 2. Веб-интерфейсы стенда:
 
-- Распечатанные PDF-файлы: http://192.168.1.250:8000
-- Веб-интерфейс сканера (AirSane): http://192.168.1.250:8090
-- Веб-интерфейс принт-сервера (CUPS): http://192.168.1.250:631
+- Распечатанные PDF-файлы: http://192.168.50.200:8000
+- Веб-интерфейс сканера (AirSane): http://192.168.50.200:8090
+- Веб-интерфейс принт-сервера (CUPS): http://192.168.50.200:631
 
 ## Дополнительно: замена документа в сканере
 
